@@ -13,6 +13,7 @@ its own.
 | Module | What it does | Latest |
 | --- | --- | --- |
 | [`aws-readonly-role`](modules/aws-readonly-role) | Least-privilege read-only IAM policy + role for infralens, with an explicit Deny on data reads | `aws-readonly-role/v0.1.0` |
+| [`aws-remediation-role`](modules/aws-remediation-role) | The only write role: three reversible EC2 actions for fixes a person approved; never touches `infralens-protect` resources | `aws-remediation-role/v0.1.0` |
 
 ## Using a module
 
