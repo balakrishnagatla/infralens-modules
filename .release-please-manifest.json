@@ -1,4 +1,4 @@
 {
-  "modules/aws-readonly-role": "0.1.0",
+  "modules/aws-readonly-role": "0.2.0",
   "modules/aws-remediation-role": "0.1.0"
 }
