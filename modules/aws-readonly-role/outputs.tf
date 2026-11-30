@@ -20,5 +20,5 @@ output "role_name" {
 
 output "allowed_actions" {
   description = "Every action the policy allows."
-  value       = local.readonly_actions
+  value       = concat(local.readonly_actions, var.allow_inventory ? concat(local.inventory_actions, ["apigateway:GET"]) : [])
 }

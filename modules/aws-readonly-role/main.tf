@@ -34,6 +34,25 @@ locals {
     "lambda:InvokeFunction",
   ]
 
+  # infralens exit report: names, counts and sizes only. Lambda is counted through account settings, never
+  # ListFunctions, because function configurations include environment variables.
+  inventory_actions = [
+    "rds:DescribeDBClusters",
+    "dynamodb:ListTables",
+    "dynamodb:DescribeTable",
+    "elasticache:DescribeCacheClusters",
+    "lambda:GetAccountSettings",
+    "sqs:ListQueues",
+    "sns:ListTopics",
+    "kinesis:ListStreams",
+    "eks:ListClusters",
+    "ecs:ListClusters",
+    "states:ListStateMachines",
+    "cognito-idp:ListUserPools",
+    "s3:ListAllMyBuckets",
+    "s3:GetBucketLocation",
+  ]
+
   principal_arns_trust = length(var.trusted_principal_arns) == 0 ? [] : [{
     principals = var.trusted_principal_arns
   }]
@@ -48,6 +67,27 @@ data "aws_iam_policy_document" "readonly" {
     effect    = "Allow"
     actions   = local.readonly_actions
     resources = ["*"]
+  }
+
+  dynamic "statement" {
+    for_each = var.allow_inventory ? [1] : []
+    content {
+      sid       = "ExitReportInventory"
+      effect    = "Allow"
+      actions   = local.inventory_actions
+      resources = ["*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.allow_inventory ? [1] : []
+    content {
+      # Only the API list (apigatewayv2 GetApis); never /apikeys, whose values are secrets.
+      sid       = "ExitReportApiGateway"
+      effect    = "Allow"
+      actions   = ["apigateway:GET"]
+      resources = ["arn:aws:apigateway:*::/apis"]
+    }
   }
 
   dynamic "statement" {
