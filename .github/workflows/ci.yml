@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  modules:
+    name: modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4  # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337  # v6.3.2
+
+      - name: Format
+        run: tofu fmt -recursive -check -diff
+
+      - name: Validate, lint and test every module
+        run: |
+          set -euo pipefail
+          for m in modules/*/; do
+            echo "::group::$m"
+            (cd "$m" && tofu init -backend=false -input=false && tofu validate && tflint --init && tflint -f compact && tofu test)
+            for e in "$m"examples/*/; do
+              (cd "$e" && tofu init -backend=false -input=false && tofu validate)
+            done
+            echo "::endgroup::"
+          done
+
+      - name: Docs are up to date
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/terraform-docs/terraform-docs/releases/download/v0.20.0/terraform-docs-v0.20.0-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin terraform-docs
+          for m in modules/*/; do
+            terraform-docs markdown table --lockfile=false --output-file README.md --output-mode inject "$m"
+          done
+          git diff --exit-code -- '**/README.md'
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bridgecrewio/checkov-action@b782b35c8411ff565b881fba67ceebdb426d7dc4  # v12.3147.0
+        with:
+          directory: modules
+          framework: terraform
+          quiet: true
