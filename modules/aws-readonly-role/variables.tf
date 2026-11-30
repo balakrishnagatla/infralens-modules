@@ -105,6 +105,12 @@ variable "data_read_exceptions" {
   }
 }
 
+variable "allow_inventory" {
+  description = "Allow the list-only calls the cloud exit report uses (resource names, counts and sizes; never data)."
+  type        = bool
+  default     = true
+}
+
 variable "tags" {
   description = "Tags to add to every resource."
   type        = map(string)

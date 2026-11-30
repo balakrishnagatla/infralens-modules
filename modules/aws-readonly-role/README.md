@@ -5,6 +5,10 @@ everything it needs to find cost savings and reliability issues, and nothing mor
 
 - Allows only describe / list / get / lookup calls (EC2 volumes, IPs, snapshots, instances; RDS; CloudWatch;
   CloudWatch Logs; CloudTrail).
+- With `allow_inventory` (default on), the list-only calls the cloud exit report needs: resource names, counts and
+  sizes across RDS, DynamoDB, ElastiCache, SQS, SNS, Kinesis, EKS, ECS, Step Functions, API Gateway, Cognito and
+  S3. Lambda is counted through account settings, never `ListFunctions`, because that returns environment
+  variables.
 - **Explicitly denies data reads** (S3 objects, Secrets Manager values, SSM parameters, KMS decrypt, DynamoDB items,
   Lambda invoke), so even a mistaken extra policy can't expose your data. If the role runs infralens itself (Lambda),
   exempt only its own secret and state bucket with `data_read_exceptions`.
@@ -68,6 +72,7 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_additional_actions"></a> [additional\_actions](#input\_additional\_actions) | Extra read-only actions to allow, e.g. ["elasticloadbalancing:DescribeLoadBalancers"]. Only Describe*/List*/Get*/Lookup* style actions are accepted. | `list(string)` | `[]` | no |
+| <a name="input_allow_inventory"></a> [allow\_inventory](#input\_allow\_inventory) | Allow the list-only calls the cloud exit report uses (resource names, counts and sizes; never data). | `bool` | `true` | no |
 | <a name="input_create_role"></a> [create\_role](#input\_create\_role) | Create an IAM role with the policy attached. Set false to create only the policy and attach it yourself. | `bool` | `true` | no |
 | <a name="input_data_read_exceptions"></a> [data\_read\_exceptions](#input\_data\_read\_exceptions) | Resource ARNs excluded from the data-read Deny, e.g. infralens's own state bucket objects and its own secret when the role runs infralens itself. | `list(string)` | `[]` | no |
 | <a name="input_deny_data_reads"></a> [deny\_data\_reads](#input\_deny\_data\_reads) | Add an explicit Deny for data reads (S3 objects, secret values, SSM parameters, KMS decrypt, DynamoDB items, Lambda invoke). | `bool` | `true` | no |

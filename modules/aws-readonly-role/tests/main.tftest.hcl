@@ -147,3 +147,30 @@ run "rejects_wildcard_exception" {
 
   expect_failures = [var.data_read_exceptions]
 }
+
+run "inventory_is_list_only" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for a in local.inventory_actions : can(regex(":(List|Describe|Get)", a))])
+    error_message = "Inventory actions must be list/describe/get only."
+  }
+
+  assert {
+    condition     = !contains(local.inventory_actions, "lambda:ListFunctions")
+    error_message = "ListFunctions exposes environment variables."
+  }
+}
+
+run "inventory_can_be_turned_off" {
+  command = plan
+
+  variables {
+    allow_inventory = false
+  }
+
+  assert {
+    condition     = !contains(output.allowed_actions, "dynamodb:ListTables")
+    error_message = "Inventory actions should be gone."
+  }
+}
