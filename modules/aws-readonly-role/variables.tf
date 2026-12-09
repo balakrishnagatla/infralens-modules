@@ -111,6 +111,12 @@ variable "allow_inventory" {
   default     = true
 }
 
+variable "allow_cost_explorer" {
+  description = "Allow read-only AWS Cost Explorer calls (ce:GetCostAndUsage, ce:GetCostAndUsageWithResources, ce:GetDimensionValues) so infralens can show billed costs. Off by default. Each Cost Explorer API request is billed by AWS (about $0.01)."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Tags to add to every resource."
   type        = map(string)
