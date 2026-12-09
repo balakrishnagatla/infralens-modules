@@ -6,8 +6,9 @@ The **only write access** [infralens](https://github.com/balakrishnagatla/infral
 An AI agent can only **propose** a fix. A person approves it in Slack or with `infralens fixes approve`, and only
 then does infralens assume this role, re-check the resource, and act.
 
-- Allows just three actions, each reversible or snapshot-protected: `ec2:ReleaseAddress`,
-  `ec2:DeleteVolume` (after `ec2:CreateSnapshot`), `ec2:StopInstances`. Turn any off with `allow_*`.
+- Allows just four actions, each reversible or snapshot-protected: `ec2:ReleaseAddress`,
+  `ec2:DeleteVolume` (after `ec2:CreateSnapshot`), `ec2:StopInstances`, and `ec2:ModifyVolume` (gp2 to gp3,
+  online and non-destructive). Turn any off with `allow_*`.
 - **Never touches** resources tagged `infralens-protect = true` (explicit Deny), even for an approved fix.
 - Optional region limit, external ID, permissions boundary; sessions last at most one hour.
 
@@ -64,6 +65,7 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_allow_delete_volume"></a> [allow\_delete\_volume](#input\_allow\_delete\_volume) | Allow snapshotting, then deleting, unattached EBS volumes. | `bool` | `true` | no |
+| <a name="input_allow_modify_volume"></a> [allow\_modify\_volume](#input\_allow\_modify\_volume) | Allow changing gp2 EBS volumes to gp3 (online and non-destructive; it can be changed back). | `bool` | `true` | no |
 | <a name="input_allow_release_ip"></a> [allow\_release\_ip](#input\_allow\_release\_ip) | Allow releasing unassociated Elastic IPs. | `bool` | `true` | no |
 | <a name="input_allow_stop_instance"></a> [allow\_stop\_instance](#input\_allow\_stop\_instance) | Allow stopping idle EC2 instances (they can be started again). | `bool` | `true` | no |
 | <a name="input_external_id"></a> [external\_id](#input\_external\_id) | External ID required to assume the role (recommended). Empty = not required. | `string` | `""` | no |

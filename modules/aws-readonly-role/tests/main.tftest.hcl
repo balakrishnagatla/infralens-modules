@@ -47,6 +47,20 @@ run "default_creates_policy_and_role" {
   }
 }
 
+run "cost_driver_checks_are_covered" {
+  command = plan
+
+  assert {
+    condition = alltrue([for a in [
+      "ec2:DescribeVolumes", "ec2:DescribeNatGateways", "cloudwatch:GetMetricStatistics", "logs:DescribeLogGroups",
+      "elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeTargetGroups",
+      "elasticloadbalancing:DescribeTargetHealth", "s3:ListAllMyBuckets", "s3:GetBucketLocation",
+      "s3:GetLifecycleConfiguration", "s3:ListBucketMultipartUploads", "s3:ListMultipartUploadParts",
+    ] : contains(local.readonly_actions, a)])
+    error_message = "The v0.12 cost driver checks need these read actions."
+  }
+}
+
 run "organization_read_is_off_by_default" {
   command = plan
 

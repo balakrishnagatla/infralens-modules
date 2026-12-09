@@ -9,6 +9,7 @@ locals {
     var.allow_release_ip ? ["ec2:ReleaseAddress"] : [],
     var.allow_delete_volume ? ["ec2:DeleteVolume"] : [],
     var.allow_stop_instance ? ["ec2:StopInstances"] : [],
+    var.allow_modify_volume ? ["ec2:ModifyVolume"] : [],
   )
 
   region_condition = length(var.regions) == 0 ? [] : [{ values = var.regions }]
@@ -70,7 +71,7 @@ data "aws_iam_policy_document" "remediation" {
   statement {
     sid       = "NeverTouchProtected"
     effect    = "Deny"
-    actions   = ["ec2:ReleaseAddress", "ec2:DeleteVolume", "ec2:StopInstances"]
+    actions   = ["ec2:ReleaseAddress", "ec2:DeleteVolume", "ec2:StopInstances", "ec2:ModifyVolume"]
     resources = ["*"]
 
     condition {
