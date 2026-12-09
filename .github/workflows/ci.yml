@@ -46,6 +46,24 @@ jobs:
           done
           git diff --exit-code -- '**/README.md'
 
+  sensitive-root:
+    name: sensitive external_id (OpenTofu ${{ matrix.tofu }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        tofu: ["1.6.2", "1.8.8", "latest"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4  # v2.0.2
+        with:
+          tofu_version: ${{ matrix.tofu }}
+          tofu_wrapper: false
+
+      - name: Plan both modules with a sensitive external_id
+        working-directory: tests/sensitive-root
+        run: tofu init -input=false && tofu plan -input=false -refresh=false -lock=false
+
   security:
     name: security
     runs-on: ubuntu-latest
