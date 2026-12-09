@@ -15,11 +15,11 @@ variables {
   trusted_principal_arns = ["arn:aws:iam::123456789012:role/infralens-runner"]
 }
 
-run "defaults_allow_three_reversible_actions" {
+run "defaults_allow_four_reversible_actions" {
   command = plan
 
   assert {
-    condition     = toset(local.write_actions) == toset(["ec2:ReleaseAddress", "ec2:DeleteVolume", "ec2:StopInstances"])
+    condition     = toset(local.write_actions) == toset(["ec2:ReleaseAddress", "ec2:DeleteVolume", "ec2:StopInstances", "ec2:ModifyVolume"])
     error_message = "Default write actions changed."
   }
 
@@ -35,6 +35,7 @@ run "actions_can_be_turned_off" {
   variables {
     allow_stop_instance = false
     allow_delete_volume = false
+    allow_modify_volume = false
   }
 
   assert {

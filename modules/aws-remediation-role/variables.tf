@@ -60,6 +60,12 @@ variable "allow_stop_instance" {
   default     = true
 }
 
+variable "allow_modify_volume" {
+  description = "Allow changing gp2 EBS volumes to gp3 (online and non-destructive; it can be changed back)."
+  type        = bool
+  default     = true
+}
+
 variable "regions" {
   description = "Regions the role may act in. Empty = any region."
   type        = list(string)
