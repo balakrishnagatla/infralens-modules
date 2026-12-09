@@ -23,6 +23,7 @@ locals {
     "s3:GetBucketTagging",
     "rds:DescribeDBInstances",
     "cloudwatch:GetMetricStatistics",
+    "cloudwatch:GetMetricData",
     "cloudwatch:DescribeAlarms",
     "cloudwatch:ListTagsForResource",
     "logs:DescribeLogGroups",
