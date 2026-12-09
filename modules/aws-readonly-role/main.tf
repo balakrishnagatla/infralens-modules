@@ -60,6 +60,12 @@ locals {
     "ce:GetDimensionValues",
   ]
 
+  # Multi-account discovery (opt-in): account ids and names only. Organizations has no resource-level ARNs for these.
+  organization_actions = [
+    "organizations:ListAccounts",
+    "organizations:DescribeOrganization",
+  ]
+
   principal_arns_trust = length(var.trusted_principal_arns) == 0 ? [] : [{
     principals = var.trusted_principal_arns
   }]
@@ -94,6 +100,16 @@ data "aws_iam_policy_document" "readonly" {
       effect    = "Allow"
       actions   = ["apigateway:GET"]
       resources = ["arn:aws:apigateway:*::/apis"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.allow_organization_read ? [1] : []
+    content {
+      sid       = "OrganizationRead"
+      effect    = "Allow"
+      actions   = local.organization_actions
+      resources = ["*"]
     }
   }
 
@@ -168,7 +184,8 @@ data "aws_iam_policy_document" "trust" {
 resource "aws_iam_role" "this" {
   count = var.create_role ? 1 : 0
 
-  name_prefix          = "${var.name}-"
+  name                 = var.role_name
+  name_prefix          = var.role_name == null ? "${var.name}-" : null
   path                 = var.path
   description          = "infralens: read-only role for cost savings and reliability insights"
   assume_role_policy   = data.aws_iam_policy_document.trust[0].json

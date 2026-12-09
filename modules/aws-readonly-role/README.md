@@ -15,6 +15,9 @@ everything it needs to find cost savings and reliability issues, and nothing mor
 - **Explicitly denies data reads** (S3 objects, Secrets Manager values, SSM parameters, KMS decrypt, DynamoDB items,
   Lambda invoke), so even a mistaken extra policy can't expose your data. If the role runs infralens itself (Lambda),
   exempt only its own secret and state bucket with `data_read_exceptions`.
+- With `allow_organization_read` (default off), `organizations:ListAccounts` and `organizations:DescribeOrganization`
+  so infralens can discover member accounts for a multi-account scan. Set it on the scanning identity in the
+  management (or delegated-administrator) account only.
 - Trust people/tools (`trusted_principal_arns`, optional external ID) and/or AWS services (`trusted_services`).
 - `additional_actions` only accepts read-only action names; anything else fails validation.
 
@@ -39,8 +42,19 @@ module "infralens_policy" {
 }
 ```
 
-More in [`examples/`](examples): `basic` (same account) and `service-role` (Lambda/App Runner + cross-account with
-external ID).
+More in [`examples/`](examples): `basic` (same account), `service-role` (Lambda/App Runner + cross-account with
+external ID) and `organization` (the role in every member account of an AWS Organization, for infralens
+multi-account scans).
+
+## Multiple accounts (AWS Organizations)
+
+infralens scans many accounts by assuming one read-only role per account (`INFRALENS_AWS_ACCOUNTS=organization`).
+Deploy this module into each member account with `role_name = "infralens-readonly"` (what infralens assumes by
+default; set `INFRALENS_AWS_ROLE_NAME` if you use another name or a path), `path = "/"`, `trusted_principal_arns`
+set to the identity infralens runs as and an `external_id`. In the management account, use
+`allow_organization_read = true` for that identity, plus permission to `sts:AssumeRole` on the member roles.
+The [`organization` example](examples/organization) does all of this with OpenTofu provider aliases that assume
+`OrganizationAccountAccessRole` in each member account.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -77,6 +91,7 @@ No modules.
 | <a name="input_additional_actions"></a> [additional\_actions](#input\_additional\_actions) | Extra read-only actions to allow, e.g. ["elasticloadbalancing:DescribeLoadBalancers"]. Only Describe*/List*/Get*/Lookup* style actions are accepted. | `list(string)` | `[]` | no |
 | <a name="input_allow_cost_explorer"></a> [allow\_cost\_explorer](#input\_allow\_cost\_explorer) | Allow read-only AWS Cost Explorer calls (ce:GetCostAndUsage, ce:GetCostAndUsageWithResources, ce:GetDimensionValues) so infralens can show billed costs. Off by default. Each Cost Explorer API request is billed by AWS (about $0.01). | `bool` | `false` | no |
 | <a name="input_allow_inventory"></a> [allow\_inventory](#input\_allow\_inventory) | Allow the list-only calls the cloud exit report uses (resource names, counts and sizes; never data). | `bool` | `true` | no |
+| <a name="input_allow_organization_read"></a> [allow\_organization\_read](#input\_allow\_organization\_read) | Allow read-only AWS Organizations calls (organizations:ListAccounts, organizations:DescribeOrganization) so infralens can discover member accounts for multi-account scans. Set it only on the identity infralens runs as in the management (or delegated-administrator) account. Off by default. | `bool` | `false` | no |
 | <a name="input_create_role"></a> [create\_role](#input\_create\_role) | Create an IAM role with the policy attached. Set false to create only the policy and attach it yourself. | `bool` | `true` | no |
 | <a name="input_data_read_exceptions"></a> [data\_read\_exceptions](#input\_data\_read\_exceptions) | Resource ARNs excluded from the data-read Deny, e.g. infralens's own state bucket objects and its own secret when the role runs infralens itself. | `list(string)` | `[]` | no |
 | <a name="input_deny_data_reads"></a> [deny\_data\_reads](#input\_deny\_data\_reads) | Add an explicit Deny for data reads (S3 objects, secret values, SSM parameters, KMS decrypt, DynamoDB items, Lambda invoke). | `bool` | `true` | no |
@@ -85,6 +100,7 @@ No modules.
 | <a name="input_name"></a> [name](#input\_name) | Name prefix for the IAM policy and role. | `string` | `"infralens-readonly"` | no |
 | <a name="input_path"></a> [path](#input\_path) | IAM path for the policy and role. | `string` | `"/infralens/"` | no |
 | <a name="input_permissions_boundary_arn"></a> [permissions\_boundary\_arn](#input\_permissions\_boundary\_arn) | Optional permissions boundary policy ARN for the role. | `string` | `null` | no |
+| <a name="input_role_name"></a> [role\_name](#input\_role\_name) | Exact name for the role. Default null = a generated name starting with name. Multi-account scans assume the same role name in every account (infralens default: infralens-readonly), so set it there, together with path = "/". | `string` | `null` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags to add to every resource. | `map(string)` | `{}` | no |
 | <a name="input_trusted_principal_arns"></a> [trusted\_principal\_arns](#input\_trusted\_principal\_arns) | IAM principal ARNs (users, roles or account roots) allowed to assume the role, e.g. the identity infralens runs as. | `list(string)` | `[]` | no |
 | <a name="input_trusted_services"></a> [trusted\_services](#input\_trusted\_services) | AWS service principals allowed to assume the role, e.g. ["lambda.amazonaws.com", "tasks.apprunner.amazonaws.com"]. | `list(string)` | `[]` | no |
