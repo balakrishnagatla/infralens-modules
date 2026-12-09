@@ -102,11 +102,12 @@ data "aws_iam_policy_document" "trust" {
     }
 
     dynamic "condition" {
-      for_each = var.external_id == "" ? [] : [var.external_id]
+      # nonsensitive: older OpenTofu rejects a sensitive value in for_each; only "is it set" is revealed
+      for_each = nonsensitive(var.external_id != "") ? [1] : []
       content {
         test     = "StringEquals"
         variable = "sts:ExternalId"
-        values   = [condition.value]
+        values   = [var.external_id]
       }
     }
   }
