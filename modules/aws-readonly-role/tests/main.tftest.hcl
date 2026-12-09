@@ -52,7 +52,7 @@ run "cost_driver_checks_are_covered" {
 
   assert {
     condition = alltrue([for a in [
-      "ec2:DescribeVolumes", "ec2:DescribeNatGateways", "cloudwatch:GetMetricStatistics", "logs:DescribeLogGroups",
+      "ec2:DescribeVolumes", "ec2:DescribeNatGateways", "cloudwatch:GetMetricStatistics", "cloudwatch:GetMetricData", "logs:DescribeLogGroups",
       "elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeTargetGroups",
       "elasticloadbalancing:DescribeTargetHealth", "s3:ListAllMyBuckets", "s3:GetBucketLocation",
       "s3:GetLifecycleConfiguration", "s3:ListBucketMultipartUploads", "s3:ListMultipartUploadParts",
