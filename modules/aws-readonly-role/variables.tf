@@ -117,6 +117,23 @@ variable "allow_cost_explorer" {
   default     = false
 }
 
+variable "allow_organization_read" {
+  description = "Allow read-only AWS Organizations calls (organizations:ListAccounts, organizations:DescribeOrganization) so infralens can discover member accounts for multi-account scans. Set it only on the identity infralens runs as in the management (or delegated-administrator) account. Off by default."
+  type        = bool
+  default     = false
+}
+
+variable "role_name" {
+  description = "Exact name for the role. Default null = a generated name starting with name. Multi-account scans assume the same role name in every account (infralens default: infralens-readonly), so set it there, together with path = \"/\"."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.role_name == null || can(regex("^[A-Za-z0-9+=,.@_-]{1,64}$", coalesce(var.role_name, "x")))
+    error_message = "role_name must be 1-64 characters of letters, digits and +=,.@_-."
+  }
+}
+
 variable "tags" {
   description = "Tags to add to every resource."
   type        = map(string)

@@ -47,6 +47,67 @@ run "default_creates_policy_and_role" {
   }
 }
 
+run "organization_read_is_off_by_default" {
+  command = plan
+
+  assert {
+    condition     = !contains(output.allowed_actions, "organizations:ListAccounts") && !contains(output.allowed_actions, "organizations:DescribeOrganization")
+    error_message = "Organizations access must be opt-in."
+  }
+
+  assert {
+    condition     = var.role_name == null
+    error_message = "Without role_name the role name is generated."
+  }
+}
+
+run "organization_read_adds_only_list_and_describe" {
+  command = plan
+
+  variables {
+    allow_organization_read = true
+  }
+
+  assert {
+    condition     = contains(output.allowed_actions, "organizations:ListAccounts") && contains(output.allowed_actions, "organizations:DescribeOrganization")
+    error_message = "allow_organization_read should allow ListAccounts and DescribeOrganization."
+  }
+
+  assert {
+    condition     = alltrue([for a in local.organization_actions : can(regex("^organizations:(List|Describe)", a))])
+    error_message = "Organizations access must stay read-only."
+  }
+
+  assert {
+    condition     = length(local.organization_actions) == 2
+    error_message = "Only the two discovery calls are allowed."
+  }
+}
+
+run "role_name_is_used_exactly" {
+  command = plan
+
+  variables {
+    role_name = "infralens-readonly"
+    path      = "/"
+  }
+
+  assert {
+    condition     = aws_iam_role.this[0].name == "infralens-readonly"
+    error_message = "role_name should set the exact role name."
+  }
+}
+
+run "rejects_bad_role_name" {
+  command = plan
+
+  variables {
+    role_name = "has spaces"
+  }
+
+  expect_failures = [var.role_name]
+}
+
 run "policy_only" {
   command = plan
 
