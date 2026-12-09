@@ -53,6 +53,13 @@ locals {
     "s3:GetBucketLocation",
   ]
 
+  # Billed-cost reads (opt-in). Cost Explorer has no resource-level ARNs, so Resource must be "*".
+  cost_explorer_actions = [
+    "ce:GetCostAndUsage",
+    "ce:GetCostAndUsageWithResources",
+    "ce:GetDimensionValues",
+  ]
+
   principal_arns_trust = length(var.trusted_principal_arns) == 0 ? [] : [{
     principals = var.trusted_principal_arns
   }]
@@ -87,6 +94,16 @@ data "aws_iam_policy_document" "readonly" {
       effect    = "Allow"
       actions   = ["apigateway:GET"]
       resources = ["arn:aws:apigateway:*::/apis"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.allow_cost_explorer ? [1] : []
+    content {
+      sid       = "CostExplorerRead"
+      effect    = "Allow"
+      actions   = local.cost_explorer_actions
+      resources = ["*"]
     }
   }
 

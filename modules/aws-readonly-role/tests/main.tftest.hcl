@@ -174,3 +174,30 @@ run "inventory_can_be_turned_off" {
     error_message = "Inventory actions should be gone."
   }
 }
+
+run "cost_explorer_off_by_default" {
+  command = plan
+
+  assert {
+    condition     = !contains(output.allowed_actions, "ce:GetCostAndUsage")
+    error_message = "Cost Explorer must be opt-in."
+  }
+}
+
+run "cost_explorer_is_read_only_when_enabled" {
+  command = plan
+
+  variables {
+    allow_cost_explorer = true
+  }
+
+  assert {
+    condition     = toset([for a in local.cost_explorer_actions : a]) == toset(["ce:GetCostAndUsage", "ce:GetCostAndUsageWithResources", "ce:GetDimensionValues"])
+    error_message = "Only the three read-only Cost Explorer actions are allowed."
+  }
+
+  assert {
+    condition     = contains(output.allowed_actions, "ce:GetCostAndUsageWithResources")
+    error_message = "Cost Explorer actions should be allowed when enabled."
+  }
+}

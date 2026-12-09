@@ -16,6 +16,9 @@ module "infralens_readonly" {
   source = "../.."
 
   trusted_principal_arns = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+
+  # Optional: let infralens read billed costs from Cost Explorer (AWS bills ~$0.01 per API request).
+  allow_cost_explorer = true
 }
 
 output "role_arn" {
